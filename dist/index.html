@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0f1a" />
+    <meta name="description" content="你越專心，小偷就越能潛入金庫。用真實專注度控制的潛行遊戲。" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icon.svg" />
+    <title>專注小偷 Focus Thief</title>
+    <script type="module" crossorigin src="./assets/index-CbH2HAwZ.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Dq6PTZ1N.css">
+  </head>
+  <body>
+    <!-- ═══════ 首頁 / 設定 ═══════ -->
+    <section id="screen-home" class="screen active">
+      <div class="home-wrap">
+        <header class="brand">
+          <h1>專注小偷</h1>
+          <p class="tagline">你越專心，他越接近金庫。</p>
+        </header>
+
+        <div class="stats-row" id="home-stats"></div>
+
+        <div class="card">
+          <h2>選擇潛入方式</h2>
+          <div class="mode-grid" id="mode-grid">
+            <button class="mode" data-mode="camera">
+              <strong>鏡頭模式</strong>
+              <span>電腦或平板。鏡頭偵測看手機與離座，麥克風偵測噪音。</span>
+            </button>
+            <button class="mode" data-mode="phone">
+              <strong>手機蓋下模式</strong>
+              <span>把手機螢幕朝下放桌上。拿起手機或切 App 就會被發現。</span>
+            </button>
+            <button class="mode" data-mode="demo">
+              <strong>示範模式</strong>
+              <span>不開鏡頭，用按鈕或鍵盤模擬分心。適合 Demo 與測試。</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>行動時間</h2>
+          <div class="chips" id="duration-chips">
+            <button class="chip" data-min="1">1 分鐘</button>
+            <button class="chip" data-min="15">15 分鐘</button>
+            <button class="chip" data-min="25">25 分鐘</button>
+            <button class="chip" data-min="50">50 分鐘</button>
+          </div>
+          <p class="hint">需要「累積」這麼久的專注時間，小偷才會打開金庫。</p>
+
+          <div class="toggles">
+            <label class="toggle" id="toggle-mic-row"><input type="checkbox" id="opt-mic" checked /> 麥克風噪音偵測</label>
+            <label class="toggle"><input type="checkbox" id="opt-music" checked /> 動態配樂</label>
+            <label class="toggle" id="toggle-preview-row"><input type="checkbox" id="opt-preview" checked /> 顯示鏡頭小畫面</label>
+          </div>
+        </div>
+
+        <details class="card">
+          <summary><h2>寫程式加成 (選填)</h2></summary>
+          <p class="hint">填入 GitHub repo，專注期間每推一個 commit，就換到一支「開鎖器」，可以瞬間降低警衛的懷疑。</p>
+          <div class="field-row">
+            <input id="opt-repo" placeholder="owner/repo，例如 vercel/next.js" autocomplete="off" spellcheck="false" />
+            <input id="opt-author" placeholder="GitHub 帳號 (選填)" autocomplete="off" spellcheck="false" />
+          </div>
+        </details>
+
+        <button id="btn-start" class="primary big">開始潛入</button>
+        <p class="privacy">所有影像與聲音都只在你的裝置上分析，不會錄影、錄音或上傳。</p>
+      </div>
+    </section>
+
+    <!-- ═══════ 遊戲中 ═══════ -->
+    <section id="screen-game" class="screen">
+      <div class="hud">
+        <div class="hud-top">
+          <div class="timer">
+            <span id="hud-focused">00:00</span><small> / <span id="hud-target">25:00</span></small>
+          </div>
+          <div class="status-chips" id="status-chips"></div>
+        </div>
+        <div class="bar progress"><div id="bar-progress"></div><span>金庫距離</span></div>
+        <div class="bar suspicion"><div id="bar-suspicion"></div><span>警衛懷疑度</span></div>
+      </div>
+
+      <div class="stage">
+        <canvas id="game-canvas"></canvas>
+        <div id="toast" class="toast"></div>
+        <div id="phone-guide" class="phone-guide hidden">
+          <p class="big-text">把手機螢幕朝下<br />放在桌上</p>
+          <p>放好之後小偷就會開始行動。<br />想偷看進度？拿起來就會被警衛發現喔。</p>
+          <p class="small" id="phone-guide-note"></p>
+        </div>
+        <div class="cam-box" id="cam-box">
+          <video id="cam-video" playsinline muted></video>
+          <canvas id="cam-overlay"></canvas>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="demo-pad hidden" id="demo-pad">
+          <button class="hold" data-sig="phone">看手機 <kbd>P</kbd></button>
+          <button class="hold" data-sig="away">離開座位 <kbd>A</kbd></button>
+          <button class="hold" data-sig="noisy">製造噪音 <kbd>N</kbd></button>
+          <button id="btn-fake-commit">模擬 commit <kbd>C</kbd></button>
+        </div>
+        <div class="action-row">
+          <button id="btn-lockpick" class="secondary">開鎖器 ×<span id="lockpick-count">0</span></button>
+          <div class="noise-meter" id="noise-meter"><div></div></div>
+          <button id="btn-mute" class="ghost">配樂：開</button>
+          <button id="btn-quit" class="ghost danger">撤退</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════ 結算 ═══════ -->
+    <section id="screen-result" class="screen">
+      <div class="home-wrap">
+        <h1 id="result-title">行動成功</h1>
+        <div class="result-grid" id="result-grid"></div>
+        <div class="card report">
+          <h2>行動戰報</h2>
+          <p id="result-report" class="report-text">旁白正在寫戰報…</p>
+          <p class="hint" id="result-source"></p>
+        </div>
+        <div class="btn-row">
+          <button id="btn-again" class="primary">再來一次</button>
+          <button id="btn-home" class="secondary">回首頁</button>
+        </div>
+      </div>
+    </section>
+
+  </body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "專注小偷 Focus Thief",
+  "short_name": "專注小偷",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b0f1a",
+  "theme_color": "#0b0f1a",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
